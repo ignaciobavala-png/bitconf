@@ -1,11 +1,44 @@
 import type { NextConfig } from "next";
 
+// SITIO EN REVISIÓN TÉCNICA (11/12/2026): true = todas las rutas muestran
+// /mantenimiento (texto puro, nada que descargar). Quedan abiertos /admin, /api
+// (crons y feed de la org), /_next y /mantenimiento. Para reabrir el sitio:
+// pasar a false y deployar.
+const MAINTENANCE = true;
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    if (!MAINTENANCE) return [];
+    return {
+      beforeFiles: [
+        {
+          source: "/:path((?!admin|api|_next|mantenimiento).*)",
+          destination: "/mantenimiento",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+  async headers() {
+    if (!MAINTENANCE) return [];
+    return [
+      {
+        source: "/:path((?!admin|api|_next).*)",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   // Solo desarrollo: sin esto, abrir el dev server desde el celular por la IP
   // de la red LAN funciona pero el hot reload queda bloqueado. No tiene ningún
   // efecto en producción. Si cambia la IP que da el router, se actualiza acá.
   allowedDevOrigins: ["192.168.0.78"],
   images: {
+    // MODO AHORRO (11/12/2026): cero transformaciones en Vercel. Todas las
+    // <Image> se sirven tal cual, sin pasar por /_next/image. Los assets de
+    // public/ ya están comprimidos y los del bucket vienen en WebP/JPG. Para
+    // volver a optimizar, pasar a false (el resto de la config sigue vigente).
+    unoptimized: true,
     // Next 16 valida `quality` contra esta lista: cualquier valor que no esté
     // acá devuelve 400 (INVALID_IMAGE_OPTIMIZE_REQUEST) y el `quality` del
     // componente se ignora. 90 es el de las placas del carrusel, que ya se
