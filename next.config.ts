@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 // /mantenimiento (texto puro, nada que descargar). Quedan abiertos /admin, /api
 // (crons y feed de la org), /_next y /mantenimiento. Para reabrir el sitio:
 // pasar a false y deployar.
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 const nextConfig: NextConfig = {
   async rewrites() {
@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
     // <Image> se sirven tal cual, sin pasar por /_next/image. Los assets de
     // public/ ya están comprimidos y los del bucket vienen en WebP/JPG. Para
     // volver a optimizar, pasar a false (el resto de la config sigue vigente).
-    unoptimized: true,
+    unoptimized: false,
     // Next 16 valida `quality` contra esta lista: cualquier valor que no esté
     // acá devuelve 400 (INVALID_IMAGE_OPTIMIZE_REQUEST) y el `quality` del
     // componente se ignora. 90 es el de las placas del carrusel, que ya se
